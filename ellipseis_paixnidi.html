@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Το Ορυχείο των Προτάσεων</title><style>
+body{margin:0;font-family:Arial,sans-serif;background:#2b2118;color:#fff;text-align:center}
+h1{margin:14px 8px 4px;font-size:30px}.st{max-width:760px;margin:0 auto 8px;padding:0 12px;font-size:20px;line-height:1.4}
+#g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:760px;margin:10px auto;padding:0 12px}
+.b{aspect-ratio:1;font-size:34px;border:4px solid #1c1c1c;cursor:pointer;color:#fff;background:repeating-linear-gradient(45deg,#7d7d7d 0 12px,#6a6a6a 12px 24px);box-shadow:inset -6px -6px 0 #555,inset 6px 6px 0 #999}
+.b.d{background:#3b7fc4;box-shadow:inset -6px -6px 0 #1f5a96,inset 6px 6px 0 #7fb6ec;cursor:default}
+.b.s{outline:5px solid #ffd800}
+#p{max-width:760px;margin:10px auto;padding:14px;background:#4a3524;border:4px solid #1c1c1c;font-size:26px;min-height:150px}
+#p button{font-size:22px;margin:6px;padding:10px 16px;border:3px solid #1c1c1c;background:#8b6b4a;color:#fff;cursor:pointer}
+#p button.on{background:#ffd800;color:#000}#ck{background:#3a9d3a!important}
+#m{font-size:24px;min-height:34px;margin:6px;font-weight:bold}
+footer{color:#bbb;margin:20px;font-size:18px}</style></head><body>
+<h1>⛏️ Το Ορυχείο των Προτάσεων</h1>
+<div class="st">Ο μικρός ανθρακωρύχος θέλει να φτάσει στο σεντούκι με τα διαμάντια. Κάθε πέτρα κρύβει μια πρόταση. Πες αν είναι <b>απλή</b>, <b>σύνθετη</b> ή <b>ελλειπτική</b> και η πέτρα θα σπάσει!</div>
+<div id="m">Διαμάντια: 0 / 12</div><div id="g"></div>
+<div id="p">Διάλεξε μια πέτρα για να σκάψεις.</div>
+<button id="again" style="display:none;font-size:22px;padding:10px 20px" onclick="init()">Παίξε ξανά</button>
+<footer>© myspiderwebsite</footer>
+<script>
+var G=[["Η Ελένη πλένει τα πιάτα.","Α"],["Βοήθεια!","Ε"],["Ο Κώστας και ο Άγγελος παίζουν μπάσκετ στην αυλή.","Σ"],["Ο παππούς είναι αγρότης.","Α"],["Έφαγα το γλυκό.","Ε"],["Η αγελάδα τρώει χόρτο και τριφύλλι.","Σ"],["Ο ήλιος ζεσταίνει τη γη.","Α"],["Η θάλασσα είναι ήρεμη και καθαρή.","Σ"],["Συγχαρητήρια!","Ε"],["Μπράβο!","Ε"],["Η μαμά και ο μπαμπάς ψωνίζουν φρούτα και λαχανικά.","Σ"],["Ο μάστορας χτίζει το σπίτι.","Α"]],ord,done,cur,pick;
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function init(){ord=sh(G);done=0;cur=-1;pick='';var g=document.getElementById('g');g.innerHTML='';
+ord.forEach(function(s,i){var b=document.createElement('button');b.className='b';b.textContent='🪨';b.id='b'+i;b.onclick=function(){op(i)};g.appendChild(b)});
+document.getElementById('again').style.display='none';document.getElementById('p').textContent='Διάλεξε μια πέτρα για να σκάψεις.';sc()}
+function sc(){document.getElementById('m').textContent='Διαμάντια: '+done+' / 12'}
+function op(i){var b=document.getElementById('b'+i);if(b.classList.contains('d'))return;
+document.querySelectorAll('.b.s').forEach(function(x){x.classList.remove('s')});b.classList.add('s');cur=i;pick='';
+var p=document.getElementById('p');p.innerHTML='<div>«'+ord[i][0]+'»</div>';
+[['Α','Απλή'],['Σ','Σύνθετη'],['Ε','Ελλειπτική']].forEach(function(o){var x=document.createElement('button');x.textContent=o[1];x.onclick=function(){pick=o[0];p.querySelectorAll('button').forEach(function(y){y.classList.remove('on')});x.classList.add('on')};p.appendChild(x)});
+var c=document.createElement('button');c.id='ck';c.textContent='Έλεγχος';c.onclick=chk;p.appendChild(c);var r=document.createElement('div');r.id='rs';p.appendChild(r)}
+function chk(){var r=document.getElementById('rs');if(!pick){r.textContent='Διάλεξε πρώτα μία απάντηση.';return}
+if(pick===ord[cur][1]){var b=document.getElementById('b'+cur);b.classList.remove('s');b.classList.add('d');b.textContent='💎';done++;sc();
+document.getElementById('p').textContent=done==12?'🎉 Μπράβο! Έσκαψες όλες τις πέτρες και άνοιξες το σεντούκι με τον θησαυρό! 🧰':'✅ Σωστά! Βρήκες διαμάντι. Διάλεξε την επόμενη πέτρα.';
+if(done==12)document.getElementById('again').style.display='inline-block'}
+else r.textContent='❌ Όχι ακόμα. Ξαναδιάβασε την πρόταση και δοκίμασε ξανά.'}
+init();
+</script></body></html>

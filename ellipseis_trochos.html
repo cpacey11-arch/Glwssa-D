@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ο Τροχός των Προτάσεων</title><style>
+body{margin:0;font-family:Arial,sans-serif;background:#1f3a6b;color:#fff;text-align:center}
+h1{margin:14px 8px 4px;font-size:30px}.in{max-width:760px;margin:0 auto;padding:0 12px;font-size:21px}
+#wr{position:relative;width:min(84vw,380px);height:min(84vw,380px);margin:30px auto 10px}
+#w{width:100%;height:100%;border-radius:50%;border:8px solid #fff;box-sizing:border-box;position:relative;transition:transform 4.5s cubic-bezier(.15,.7,.1,1);
+background:conic-gradient(#e53935 0 45deg,#fb8c00 45deg 90deg,#fdd835 90deg 135deg,#43a047 135deg 180deg,#00acc1 180deg 225deg,#1e88e5 225deg 270deg,#8e24aa 270deg 315deg,#d81b60 315deg 360deg)}
+.l{position:absolute;left:50%;top:50%;width:0;height:0}
+.l span{position:absolute;left:0;top:calc(min(84vw,380px)/-2 + 38px);transform:translate(-50%,0);font-size:26px;font-weight:bold;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
+#pt{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:42px solid #fff;z-index:2}
+#hub{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff;z-index:1}
+button{font-size:24px;padding:12px 22px;margin:6px;border:0;border-radius:10px;background:#ffd800;color:#000;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#p{max-width:760px;margin:12px auto;padding:14px;background:#fff;color:#222;border-radius:14px;font-size:27px;min-height:130px}
+#p .c{background:#e0e8f5;border:3px solid #1f3a6b;font-weight:normal;font-size:22px}#p .c.on{background:#ffd800}
+#ck{background:#43a047!important;color:#fff!important}#sc{font-size:28px;font-weight:bold;margin:8px}
+footer{color:#bbb;margin:20px;font-size:18px}</style></head><body>
+<h1>🎡 Ο Τροχός των Προτάσεων</h1>
+<div class="in">Γύρνα τον τροχό! Θα σταματήσει σε κάποιους πόντους. Μετά βρες αν η πρόταση είναι <b>απλή</b>, <b>σύνθετη</b> ή <b>ελλειπτική</b> και κέρδισε τους πόντους!</div>
+<div id="sc">Πόντοι: 0</div>
+<div id="wr"><div id="pt"></div><div id="w"></div><div id="hub"></div></div>
+<button id="sp" onclick="spin()">Γύρνα τον τροχό!</button>
+<div id="p">Πάτα το κουμπί για να γυρίσει ο τροχός.</div>
+<button id="again" style="display:none" onclick="init()">Παίξε ξανά</button>
+<footer>© myspiderwebsite</footer>
+<script>
+var G=[["Ο γιατρός εξετάζει τον ασθενή.","Α"],["Η δασκάλα καθαρίζει τον πίνακα.","Α"],["Ο Δημήτρης είναι μαθητής.","Α"],["Η γάτα κυνηγά το ποντίκι.","Α"],["Ο Γιώργος και η Ανθή ζωγραφίζουν στο διάλειμμα.","Σ"],["Η Σοφία έφερε μήλα και αχλάδια.","Σ"],["Ο λύκος είναι πονηρός και πεινασμένος.","Σ"],["Ο ψαράς και ο ναύτης τραβούν τα δίχτυα.","Σ"],["Καλημέρα!","Ε"],["Φάγαμε ψάρι.","Ε"],["Συγγνώμη!","Ε"],["Προσοχή!","Ε"]],V=[10,20,30,50,10,20,30,100],q,n,pts,rot,idx,pick,busy;
+var w=document.getElementById('w');
+V.forEach(function(v,i){var l=document.createElement('div');l.className='l';l.style.transform='rotate('+(i*45+22.5)+'deg)';l.innerHTML='<span>'+v+'</span>';w.appendChild(l)});
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function init(){q=sh(G);n=0;pts=0;rot=0;busy=false;w.style.transition='none';w.style.transform='rotate(0deg)';
+document.getElementById('sc').textContent='Πόντοι: 0';document.getElementById('sp').disabled=false;document.getElementById('again').style.display='none';
+document.getElementById('p').textContent='Πάτα το κουμπί για να γυρίσει ο τροχός.'}
+function spin(){if(busy)return;busy=true;document.getElementById('sp').disabled=true;document.getElementById('p').textContent='Ο τροχός γυρίζει…';
+idx=Math.floor(Math.random()*8);var tgt=(360-(idx*45+22.5)+360)%360,cur=rot%360;rot+=360*5+((tgt-cur+360)%360);
+w.style.transition='transform 4.5s cubic-bezier(.15,.7,.1,1)';w.style.transform='rotate('+rot+'deg)';setTimeout(ask,4700)}
+function ask(){pick='';var p=document.getElementById('p');p.innerHTML='<div>🎯 Έπεσες στους <b>'+V[idx]+'</b> πόντους!</div><div style="margin:10px 0">«'+q[n][0]+'»</div>';
+[['Α','Απλή'],['Σ','Σύνθετη'],['Ε','Ελλειπτική']].forEach(function(o){var x=document.createElement('button');x.className='c';x.textContent=o[1];x.onclick=function(){pick=o[0];p.querySelectorAll('.c').forEach(function(y){y.classList.remove('on')});x.classList.add('on')};p.appendChild(x)});
+var c=document.createElement('button');c.id='ck';c.textContent='Έλεγχος';c.onclick=chk;p.appendChild(c);var r=document.createElement('div');r.id='rs';r.style.fontSize='24px';p.appendChild(r)}
+function chk(){var r=document.getElementById('rs');if(!pick){r.textContent='Διάλεξε πρώτα μία απάντηση.';return}
+if(pick===q[n][1]){pts+=V[idx];n++;document.getElementById('sc').textContent='Πόντοι: '+pts;busy=false;
+if(n==12){document.getElementById('p').textContent='🏆 Τέλος! Μάζεψες '+pts+' πόντους. Μπράβο!';document.getElementById('again').style.display='inline-block'}
+else{document.getElementById('p').textContent='✅ Σωστά! +'+V[idx]+' πόντοι. Γύρνα ξανά τον τροχό!';document.getElementById('sp').disabled=false}}
+else r.textContent='❌ Όχι ακόμα. Ξαναδιάβασε την πρόταση και δοκίμασε ξανά.'}
+init();
+</script></body></html>
