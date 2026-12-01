@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>αι ή ε; παίρνω – περνώ, πεζός – παίζω</title>
+<style>
+:root{--c:#2a7f7f;--bg:#f4fbfa;--ok:#1f8a3b;--no:#c0392b;--ink:#1d2b2b}
+*{box-sizing:border-box}
+body{margin:0;font:24px/1.5 "Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--c);color:#fff;padding:18px 20px;text-align:center}
+h1{margin:0;font-size:1.45em}header p{margin:4px 0 0;font-size:.8em}
+h2{margin:0 0 4px;color:var(--c)}
+main{max-width:980px;margin:0 auto;padding:16px}
+.box{background:#fff;border:3px solid var(--c);border-radius:16px;padding:14px 18px;margin:14px 0}
+.route{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.stop{width:56px;height:56px;border:3px solid var(--c);background:#fff;color:var(--c);border-radius:50%;font:inherit;font-weight:700;cursor:pointer}
+.stop.on{background:var(--c);color:#fff}.stop.done{border-color:var(--ok);color:var(--ok)}.stop.on.done{background:var(--ok);color:#fff}.stop:disabled{opacity:.35;cursor:not-allowed}
+.row{padding:10px 0;border-bottom:2px dashed #cfe3e3}
+.q{margin-bottom:6px}.q b{color:var(--c);letter-spacing:2px}
+.o{font:inherit;font-weight:700;border:3px solid #9cc;background:#fff;border-radius:12px;padding:6px 26px;margin:4px 10px 4px 0;cursor:pointer}
+.o.sel{background:#ffe9a8;border-color:#e0a800}
+.row.ok .o.sel{background:#c9f0d2;border-color:var(--ok)}.row.bad .o.sel{background:#f8d0cb;border-color:var(--no)}
+input.t{font:inherit;font-weight:700;text-align:center;border:3px solid #9cc;border-radius:12px;padding:6px 12px;width:4em}
+.row.ok input.t{border-color:var(--ok)}.row.bad input.t{border-color:var(--no)}
+.fb{font-size:.78em;margin-top:2px}.ok .fb{color:var(--ok)}.bad .fb{color:var(--no)}
+.go{font:inherit;background:var(--c);color:#fff;border:3px solid var(--c);border-radius:14px;padding:8px 24px;margin:14px 10px 0 0;cursor:pointer;font-weight:700}
+.go.sec{background:#fff;color:var(--c)}
+footer{text-align:center;padding:18px;font-size:.7em;color:#567}
+</style></head>
+<body>
+<header><h1>Η διαδρομή προς το σχολείο</h1><p>5 στάσεις: αι ή ε; (παίρνω – περνώ, πεζός – παίζω)</p></header>
+<main>
+<div class="route" id="route"></div>
+<div class="box" id="st"></div>
+</main>
+<footer>© myspiderwebsite</footer>
+<script>
+const G=["αι","ε"];
+const S=[
+{n:"Στάση 1",h:"παίρνω ή περνώ;",d:"Βάλε αι ή ε στο κενό.",g:1,I:[
+["Εγώ π__ρνω το λεωφορείο κάθε πρωί.","αι","παίρνω"],
+["Εγώ π__ρνώ τη διάβαση με προσοχή.","ε","περνώ"],
+["Εσύ π__ρνεις ομπρέλα όταν βρέχει.","αι","παίρνεις"],
+["Εσύ π__ρνάς από τον πεζόδρομο.","ε","περνάς"],
+["Η δασκάλα π__ρνει τα τετράδιά μας.","αι","παίρνει"],
+["Ο ποδηλάτης π__ρνά από τη γέφυρα.","ε","περνά"],
+["Εμείς π__ρνουμε δώρα από τη γιαγιά.","αι","παίρνουμε"],
+["Εμείς π__ρνάμε από τον πεζόδρομο.","ε","περνάμε"],
+["Εσείς π__ρνετε νερό στην εκδρομή.","αι","παίρνετε"],
+["Εσείς π__ρνάτε από τη διάβαση.","ε","περνάτε"],
+["Τα παιδιά π__ρνουν τα σακίδιά τους.","αι","παίρνουν"],
+["Οι πεζοί π__ρνούν τη διάβαση.","ε","περνούν"]]},
+{n:"Στάση 2",h:"παίρνω ή περνώ σε άλλους χρόνους",d:"Βάλε αι ή ε στο κενό.",g:1,I:[
+["Χθες εμείς π__ράσαμε υπέροχα.","ε","περάσαμε"],
+["Δεν π__ρνω ποτέ γλυκά πριν από το φαγητό.","αι","παίρνω"],
+["Χθες ο μπαμπάς π__ρασε από την πλατεία.","ε","πέρασε"],
+["Συνήθως π__ρνουμε το τρένο το πρωί.","αι","παίρνουμε"],
+["Αύριο εγώ θα π__ράσω από το σχολείο.","ε","περάσω"],
+["Αν π__ρνεις το ποδήλατο, φόρεσε κράνος.","αι","παίρνεις"],
+["Μην π__ράσεις τον δρόμο χωρίς να κοιτάξεις!","ε","περάσεις"],
+["Σήμερα π__ρνάει πολύ γρήγορα η ώρα!","ε","περνάει"],
+["Κάθε μέρα π__ρνει νερό μαζί του στο σχολείο.","αι","παίρνει"],
+["Τα παιδιά π__ρασαν υπέροχα στο πάρκο.","ε","πέρασαν"]]},
+{n:"Στάση 3",h:"πεζός ή παίζω;",d:"Βάλε αι ή ε στο κενό.",g:1,I:[
+["Περπατώ στο π__ζοδρόμιο, όχι στον δρόμο.","ε","πεζοδρόμιο"],
+["Το αγαπημένο μου π__χνίδι είναι το σκάκι.","αι","παιχνίδι"],
+["Την Κυριακή κάναμε μια μεγάλη π__ζοπορία.","ε","πεζοπορία"],
+["Ο π__κτης της ομάδας έβαλε δύο γκολ.","αι","παίκτης"],
+["Ο π__ζός περπατά στη διάβαση.","ε","πεζός"],
+["Θέλω να π__ζω στην αυλή.","αι","παίζω"],
+["Το π__ζικό είναι σώμα του στρατού.","ε","πεζικό"],
+["Ο φίλος μου είναι πολύ π__χνιδιάρης.","αι","παιχνιδιάρης"],
+["Χθες έπ__ξα μπάλα στο πάρκο.","αι","έπαιξα"],
+["Στον π__ζόδρομο δεν περνούν αυτοκίνητα.","ε","πεζόδρομο"]]},
+{n:"Στάση 4",h:"Βρες το λάθος",d:"Σε κάθε πρόταση μία λέξη έχει λάθος αι ή ε. Ποια είναι;",I:[
+["Τα παιδιά πέρνουν τα σακίδιά τους.",1,"Σωστά: παίρνουν.",["παιδιά","πέρνουν","σακίδιά"]],
+["Ο παίκτης έπεξε πολύ καλά.",1,"Σωστά: έπαιξε.",["παίκτης","έπεξε","καλά"]],
+["Περπατάμε στο παιζοδρόμιο.",2,"Σωστά: πεζοδρόμιο.",["Περπατάμε","στο","παιζοδρόμιο"]],
+["Εσύ πέρνεις το ποδήλατο στο σχολείο;",1,"Σωστά: παίρνεις.",["Εσύ","πέρνεις","σχολείο"]],
+["Κάναμε μια υπέροχη παιζοπορία στο βουνό.",1,"Σωστά: πεζοπορία.",["υπέροχη","παιζοπορία","βουνό"]],
+["Ο μπαμπάς πέρνει το λεωφορείο κάθε πρωί.",1,"Σωστά: παίρνει.",["μπαμπάς","πέρνει","λεωφορείο"]]]},
+{n:"Στάση 5",h:"Γράφω μόνος μου αι ή ε",d:"Γράψε στο κουτάκι τα γράμματα που λείπουν: αι ή ε.",t:1,I:[
+["Εγώ π__ρνω ομπρέλα όταν βρέχει.",["αι"],"παίρνω"],
+["Εμείς π__ρνάμε τη διάβαση.",["ε"],"περνάμε"],
+["Ο π__κτης έβαλε γκολ.",["αι"],"παίκτης"],
+["Ο π__ζός περπατά στη διάβαση.",["ε"],"πεζός"],
+["Τα παιδιά π__ρνούν από τη γέφυρα.",["ε"],"περνούν"],
+["Εσύ π__ρνεις τα βιβλία σου;",["αι"],"παίρνεις"],
+["Θέλω να π__ζω μπάλα.",["αι"],"παίζω"],
+["Την Κυριακή κάναμε μια π__ζοπορία.",["ε"],"πεζοπορία"],
+["Η ώρα π__ρνά γρήγορα.",["ε"],"περνά"],
+["Ο φίλος μου έπ__ξε πολύ καλά.",["αι"],"έπαιξε"]]}
+];
+S.forEach(s=>{if(s.g){s.o=G;s.I.forEach(it=>it[1]=it[1]=="αι"?0:1)}});
+let cur=0,done=[],sc=[],sel={};
+const $=q=>document.querySelector(q);
+const nz=s=>s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const opts=(it,s)=>it[3]||s.o;
+const qh=t=>t.replace("__","<b>__</b>");
+function nav(){$("#route").innerHTML=S.map((s,i)=>`<button class="stop${i==cur?" on":""}${done[i]?" done":""}"${i>0&&!done[i-1]?" disabled":""} onclick="go(${i})" title="${s.n}">${i+1}</button>`).join("")}
+function go(i){cur=i;sel={};nav();show();window.scrollTo({top:$("#route").offsetTop-10,behavior:"smooth"})}
+function show(){const s=S[cur];let h=`<h2>${s.n}: ${s.h}</h2><p>${s.d}</p>`;
+ s.I.forEach((it,k)=>{h+=`<div class="row" id="r${k}"><div class="q">${k+1}. ${qh(it[0])}</div>`+(s.t?`<input class="t" id="i${k}" autocomplete="off" autocapitalize="off" spellcheck="false">`:opts(it,s).map((x,j)=>`<button class="o" onclick="pick(${k},${j},this)">${x}</button>`).join(""))+`<div class="fb"></div></div>`});
+ h+=`<button class="go" onclick="chk()">Έλεγχος</button><button class="go sec" onclick="sol()">Λύση</button><button class="go sec" onclick="go(cur)">Από την αρχή</button><p id="msg"></p>`;
+ $("#st").innerHTML=h}
+function pick(k,j,b){sel[k]=j;b.parentNode.querySelectorAll(".o").forEach(x=>x.classList.remove("sel"));b.classList.add("sel")}
+function chk(){const s=S[cur],n=s.I.length;let ok=0;
+ s.I.forEach((it,k)=>{const r=$("#r"+k);let g=false,m="";
+  if(s.t){const v=$("#i"+k).value;
+   if(!v.trim())m="Γράψε την απάντηση.";
+   else if(it[1].map(nz).includes(nz(v)))g=true;
+   else m="Όχι ακόμα — δοκίμασε ξανά."}
+  else if(sel[k]==null)m="Διάλεξε μία επιλογή.";
+  else if(sel[k]===it[1])g=true;
+  else m="Όχι ακόμα — δοκίμασε ξανά.";
+  r.className="row "+(g?"ok":"bad");
+  if(g){ok++;m="✓ "+(s.t||s.g?it[2]:it[2])}
+  r.querySelector(".fb").textContent=m});
+ sc[cur]=ok;const msg=$("#msg");
+ if(ok/n>=0.7){done[cur]=true;nav();
+  msg.innerHTML=cur<S.length-1?`<b>Μπράβο! ${ok}/${n}.</b> Η επόμενη στάση ξεκλείδωσε. <button class="go" onclick="go(${cur+1})">Επόμενη στάση ›</button>`:fin()}
+ else msg.innerHTML=`<b>${ok}/${n}.</b> Χρειάζεσαι τουλάχιστον ${Math.ceil(n*0.7)} σωστές για να προχωρήσεις. Διόρθωσε τις κόκκινες.`}
+function fin(){const t=sc.reduce((a,b)=>a+(b||0),0),T=S.reduce((a,s)=>a+s.I.length,0);
+ return `<b>Έφτασες στο σχολείο! ${t}/${T} σωστές απαντήσεις.</b>`}
+function sol(){const s=S[cur];s.I.forEach((it,k)=>{const a=s.t?it[1][0]:opts(it,s)[it[1]];$("#r"+k).querySelector(".fb").textContent="Λύση: "+a})}
+nav();show();
+</script>
+</body></html>
