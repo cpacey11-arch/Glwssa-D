@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Το παιχνίδι των εγκλίσεων</title>
+<style>
+:root{color-scheme:light;--o:#1565C0;--y:#2E7D32;--p:#C2185B}
+body{font-family:"Segoe UI",Arial,sans-serif;font-size:20px;line-height:1.35;color:#222;background:#fff;max-width:900px;margin:0 auto;padding:14px 14px 150px}
+h1{text-align:center;color:#37474B;font-size:32px;margin:6px 0 0}
+.sub{text-align:center;color:#555;margin:2px 0 12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.tab{font:inherit;font-size:18px;font-weight:700;padding:8px 16px;min-height:44px;border:2px solid #37474B;border-radius:22px;background:#fff;color:#37474B;cursor:pointer}
+.tab.on{background:#37474B;color:#fff}
+h2{font-size:21px;color:#37474B;margin:14px 0 6px}
+.pile{display:flex;flex-wrap:wrap;gap:10px;min-height:60px;padding:10px;border:2px dashed #90A4AE;border-radius:12px;background:#FAFAFA}
+.card{font:inherit;font-size:19px;text-align:left;padding:9px 14px;min-height:44px;border:2px solid #90A4AE;border-radius:10px;background:#fff;color:#222;cursor:pointer}
+.card.sel{background:#FFF4D6;border-color:#F9A825;box-shadow:0 0 0 3px #FFE082}
+.card.ok{background:#E7F4E8;border-color:#2E7D32}
+.card.no{background:#FDECEA;border-color:#C62828}
+.baskets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.baskets{grid-template-columns:1fr}}
+.bk{border:3px solid;border-radius:14px;min-height:150px;display:flex;flex-direction:column}
+.bk h3{margin:0;padding:8px 12px;color:#fff;font-size:21px;border-radius:9px 9px 0 0}
+.bk .slot{display:flex;flex-direction:column;gap:8px;padding:10px;flex:1}
+.b0{border-color:var(--o)}.b0 h3{background:var(--o)}
+.b1{border-color:var(--y)}.b1 h3{background:var(--y)}
+.b2{border-color:var(--p)}.b2 h3{background:var(--p)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.btn{font:inherit;font-size:19px;font-weight:700;padding:10px 22px;min-height:48px;border-radius:8px;border:2px solid #37474B;cursor:pointer}
+.chk{background:#37474B;color:#fff}.rst{background:#fff;color:#37474B}
+.res{font-weight:700}
+.panel{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid #37474B;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.18)}
+.panel[hidden]{display:none}
+.panel .t{margin:0 0 8px;font-weight:700}
+.panel .row{display:flex;gap:8px}
+.pb{flex:1;font:inherit;font-size:18px;font-weight:700;color:#fff;border:0;border-radius:10px;min-height:50px;cursor:pointer}
+.pb0{background:var(--o)}.pb1{background:var(--y)}.pb2{background:var(--p)}
+footer{text-align:center;color:#666;font-size:15px;margin-top:24px}
+</style></head><body>
+<h1>Το παιχνίδι των εγκλίσεων</h1>
+<p class="sub">Πάτα μια κάρτα και διάλεξε το καλάθι της. Όταν τελειώσεις, πάτα «Έλεγχος».</p>
+<div class="tabs" id="tabs"></div>
+<h2>Κάρτες</h2><div class="pile" id="pile"></div>
+<h2>Καλάθια</h2><div class="baskets" id="bks"></div>
+<div class="bar"><button class="btn chk" id="chk" type="button">Έλεγχος</button><button class="btn rst" id="rst" type="button">Από την αρχή</button><span class="res" id="res"></span></div>
+<footer>© myspiderwebsite</footer>
+<div class="panel" id="panel" hidden><p class="t" id="pt"></p><div class="row" id="prow"></div></div>
+<script>
+var M=['Οριστική','Υποτακτική','Προστακτική'];
+var L=[{"name":"Επίπεδο 1 · Προτάσεις","cards":[["Ο Άρης [[τρώει]] μήλο στο διάλειμμα.",0],["Χθες το βράδυ [[είδαμε]] μια ταινία.",0],["Η αδελφή μου [[ζωγραφίζει]] ένα λουλούδι.",0],["Το καράβι [[έφτασε]] στο λιμάνι.",0],["Θέλω [[να παίξω]] στην αυλή.",1],["Μακάρι [[να έρθει]] η άνοιξη!",1],["Η μαμά θέλει [[να μαγειρέψει]] φακές.",1],["Ο Νίκος προσπαθεί [[να λύσει]] το πρόβλημα.",1],["[[Άνοιξε]] το παράθυρο, σε παρακαλώ.",2],["Παιδιά, [[καθίστε]] στις θέσεις σας.",2],["[[Φέρε]] μου το τετράδιό σου.",2],["Παιδιά, [[γράψτε]] τη λέξη στον πίνακα.",2]]},{"name":"Επίπεδο 2 · Τύποι του «κλείνω»","cards":[["κλείνω",0],["έκλεισα",0],["θα κλείσω",0],["έχω κλείσει",0],["να κλείσω",1],["να κλείνεις",1],["να έχω κλείσει",1],["να είχα κλείσει",1],["κλείσε",2],["κλείνε",2],["κλείστε",2]]}];
+var lv=0,cards=[],sel=null;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function fmt(s){return esc(s).replace(/\[\[(.*?)\]\]/g,'<u><b>$1</b></u>');}
+function start(n){lv=n;sel=null;cards=L[n].cards.map(function(c,i){return{t:c[0],k:c[1],w:-1,r:''};});
+ for(var i=cards.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=cards[i];cards[i]=cards[j];cards[j]=x;}
+ document.getElementById('res').textContent='';render();}
+function render(){
+ var tabs=document.getElementById('tabs');tabs.innerHTML='';
+ L.forEach(function(l,i){var b=document.createElement('button');b.type='button';b.className='tab'+(i===lv?' on':'');b.textContent=l.name;b.onclick=function(){start(i)};tabs.appendChild(b);});
+ var pile=document.getElementById('pile'),bks=document.getElementById('bks');pile.innerHTML='';bks.innerHTML='';
+ var slots=[];
+ M.forEach(function(m,i){var d=document.createElement('div');d.className='bk b'+i;var h=document.createElement('h3');h.textContent=m;var s=document.createElement('div');s.className='slot';d.appendChild(h);d.appendChild(s);bks.appendChild(d);slots.push(s);});
+ cards.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='card'+(c===sel?' sel':'')+(c.r?' '+c.r:'');b.innerHTML=fmt(c.t);
+  b.onclick=function(){if(c.w>=0){c.w=-1;c.r='';sel=null;}else{sel=(sel===c?null:c);}document.getElementById('res').textContent='';render();};
+  (c.w<0?pile:slots[c.w]).appendChild(b);});
+ var p=document.getElementById('panel');p.hidden=!sel;
+ if(sel){document.getElementById('pt').innerHTML='Σε ποιο καλάθι ανήκει: '+fmt(sel.t);
+  var r=document.getElementById('prow');r.innerHTML='';
+  M.forEach(function(m,i){var b=document.createElement('button');b.type='button';b.className='pb pb'+i;b.textContent=m;b.onclick=function(){sel.w=i;sel.r='';sel=null;document.getElementById('res').textContent='';render();};r.appendChild(b);});}
+}
+document.getElementById('chk').onclick=function(){
+ var ok=0,left=0;sel=null;
+ cards.forEach(function(c){if(c.w<0){left++;c.r='';}else if(c.w===c.k){ok++;c.r='ok';}else{c.r='no';}});
+ var n=cards.length,st=ok===n?'⭐⭐⭐':(ok/n>=0.75?'⭐⭐':(ok/n>=0.5?'⭐':''));
+ var t='Σωστές: '+ok+' από '+n+(st?' '+st:'');
+ if(left)t+=' · Έμειναν '+left+' κάρτες στη στοίβα';
+ else if(ok<n)t+=' · Πάτα μια κόκκινη κάρτα για να τη βγάλεις και να τη βάλεις αλλού';
+ else t+=' – μπράβο!';
+ document.getElementById('res').textContent=t;render();};
+document.getElementById('rst').onclick=function(){start(lv);};
+start(0);
+</script></body></html>

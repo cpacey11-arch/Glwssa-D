@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ο τροχός των εγκλίσεων</title>
+<style>
+:root{color-scheme:light;--w0:#1565C0;--w1:#2E7D32;--w2:#D84315;--w3:#6A1B9A}
+body{font-family:"Segoe UI",Arial,sans-serif;font-size:20px;line-height:1.35;color:#222;background:#fff;max-width:640px;margin:0 auto;padding:14px 14px 40px;text-align:center}
+h1{color:#37474B;font-size:32px;margin:6px 0 0}
+.sub{color:#555;margin:2px 0 10px}
+.qt{font-size:23px;font-weight:700;color:#37474B;min-height:3.2em;display:flex;align-items:center;justify-content:center;margin:6px 0 10px}
+.bl{display:inline-block;width:3em;border-bottom:3px solid #37474B}
+.wheel{position:relative;width:min(100%,560px);margin:0 auto;padding:10px;border-radius:44px;background:#37474B;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wheel.spin{animation:sp .8s ease-in-out}
+@keyframes sp{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.wheel.spin{animation:none}}
+.win{font:inherit;font-weight:700;font-size:20px;color:#fff;border:4px solid transparent;border-radius:30px;min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;position:relative}
+.w0{background:var(--w0);padding:14px 38px 40px 14px;border-top-left-radius:34px}
+.w1{background:var(--w1);padding:14px 14px 40px 38px}
+.w2{background:var(--w2);padding:40px 38px 14px 14px}
+.w3{background:var(--w3);padding:40px 14px 14px 38px}
+.win.sel{border-color:#FFD54F;box-shadow:0 0 0 4px #FFF59D}
+.win.good{border-color:#fff;box-shadow:0 0 0 5px #66BB6A}.win.good .badge{color:#2E7D32}
+.win.bad{opacity:.55;border-color:#fff;text-decoration:line-through}
+.win.dim{opacity:.4}
+.win .badge{color:#C62828;position:absolute;top:6px;right:12px;font-size:28px;background:#fff;border-radius:50%;width:38px;height:38px;line-height:38px}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:#fff;border:6px solid #37474B;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;color:#37474B;pointer-events:none;line-height:1.1}
+.hub small{font-size:15px;color:#555}
+.msg{min-height:3em;margin:14px 4px 4px;font-weight:600}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.btn{font:inherit;font-size:20px;font-weight:700;padding:11px 28px;min-height:50px;border-radius:10px;border:2px solid #37474B;cursor:pointer;background:#37474B;color:#fff}
+.btn.alt{background:#fff;color:#37474B}
+[hidden]{display:none!important}
+.end{font-size:26px;font-weight:700;margin:30px 0}
+footer{color:#666;font-size:15px;margin-top:26px}
+@media(min-width:560px){.win{font-size:23px;min-height:200px}}
+</style></head><body>
+<h1>Ο τροχός των εγκλίσεων</h1>
+<p class="sub">Διάλεξε ένα παράθυρο και πάτα «Έλεγχος».</p>
+<div id="game">
+ <div class="qt" id="q"></div>
+ <div class="wheel" id="wheel">
+  <button type="button" class="win w0" data-i="0"></button><button type="button" class="win w1" data-i="1"></button>
+  <button type="button" class="win w2" data-i="2"></button><button type="button" class="win w3" data-i="3"></button>
+  <div class="hub"><span id="hn"></span><small id="hs"></small></div>
+ </div>
+ <div class="msg" id="msg"></div>
+ <div class="bar"><button type="button" class="btn" id="chk">Έλεγχος</button><button type="button" class="btn" id="next" hidden>Επόμενη ➜</button></div>
+</div>
+<div id="end" hidden><div class="end" id="score"></div><button type="button" class="btn" id="again">Παίξε ξανά</button></div>
+<footer>© myspiderwebsite</footer>
+<script>
+var Q=[{"q":"Ποια πρόταση είναι στην προστακτική;","o":["Η Μαρία τραγουδά ένα τραγούδι.","Θέλω να τραγουδήσω ένα τραγούδι.","Τραγούδησε ένα τραγούδι!","Χθες τραγούδησα ένα τραγούδι."],"a":2,"why":"Η προστακτική δείχνει παράκληση ή εντολή: «Τραγούδησε!»"},{"q":"Ποια πρόταση είναι στην υποτακτική;","o":["Ο Πέτρος κολυμπά στη θάλασσα.","Μακάρι να κολυμπήσουμε αύριο!","Κολύμπησε μέχρι την άκρη!","Χθες κολυμπήσαμε πολύ."],"a":1,"why":"Η υποτακτική δείχνει κάτι που επιθυμούμε ή περιμένουμε και έχει μπροστά το «να»."},{"q":"Ποια πρόταση είναι στην οριστική;","o":["Ζωγράφισε ένα σπίτι, σε παρακαλώ.","Θέλω να ζωγραφίσω ένα σπίτι.","Να ζωγραφίσεις ένα σπίτι!","Η Κατερίνα ζωγράφισε ένα σπίτι."],"a":3,"why":"Η οριστική λέει κάτι βέβαιο, που έγινε. Προσοχή: το «ζωγράφισε» μπορεί να είναι και προστακτική, όπως στην πρώτη πρόταση."},{"q":"Ποιος τύπος του «βρίσκω» είναι στην υποτακτική;","o":["βρήκα","βρες","να βρω","θα βρω"],"a":2,"why":"Η υποτακτική σχηματίζεται με το «να» + τύπο του ρήματος: να βρω."},{"q":"Ποιος τύπος του «βρίσκω» είναι στην προστακτική;","o":["βρες","να βρεις","έχω βρει","βρήκε"],"a":0,"why":"Το «βρες» είναι προστακτική (εσύ). Τα «να βρεις» και «έχω βρει», «βρήκε» δεν είναι."},{"q":"Ποιος τύπος του «γράφω» είναι στην οριστική;","o":["να γράψω","γράψε","να έχω γράψει","έχω γράψει"],"a":3,"why":"Το «έχω γράψει» είναι παρακείμενος, δηλαδή οριστική."},{"q":"Συμπληρώνω την προστακτική: «Παιδιά, ζωγραφ___ τη θάλασσα.»","o":["-είτε","-ήστε","-ίστε","-ύστε"],"a":2,"why":"ζωγραφίζω → ζωγραφίστε."},{"q":"Συμπληρώνω την προστακτική: «Παιδιά, ντυθ___ με ζεστά ρούχα.»","o":["-είτε","-ήστε","-ίστε","-ύστε"],"a":0,"why":"ντύνομαι → ντυθείτε."},{"q":"Ποια πρόταση λέει σε κάποιον να ΜΗΝ κάνει κάτι;","o":["Δεν άνοιξε το παράθυρο.","Ο Νίκος ανοίγει το παράθυρο.","Δεν ανοίγω το παράθυρο.","Μην ανοίγεις το παράθυρο!"],"a":3,"why":"Με το «μη(ν)» λέμε σε κάποιον να μην κάνει κάτι."},{"q":"Ποια λέξη βάζουμε μπροστά από τον τύπο για να γίνει υποτακτική;","o":["θα","να","δε(ν)","έχω"],"a":1,"why":"Η υποτακτική σχηματίζεται με το «να»: να γράψω, να έχω γράψει."}];
+var n=0,score=0,sel=-1,done=false,opts=[];
+var wins=document.querySelectorAll('.win');
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function show(i){
+ n=i;sel=-1;done=false;var q=Q[i];
+ opts=shuffle(q.o.map(function(t,k){return{t:t,c:k===q.a};}));
+ document.getElementById('q').innerHTML=esc(q.q).replace(/___/g,'<span class="bl"></span>');
+ wins.forEach(function(w,k){w.className='win w'+k;w.textContent=opts[k].t;});
+ document.getElementById('hn').textContent=(i+1)+'/'+Q.length;
+ document.getElementById('hs').textContent='★ '+score;
+ document.getElementById('msg').textContent='';
+ document.getElementById('chk').hidden=false;document.getElementById('next').hidden=true;
+ var w=document.getElementById('wheel');w.classList.remove('spin');void w.offsetWidth;w.classList.add('spin');
+}
+wins.forEach(function(w,k){w.onclick=function(){if(done)return;sel=k;wins.forEach(function(x,j){x.classList.toggle('sel',j===k);});document.getElementById('msg').textContent='';};});
+document.getElementById('chk').onclick=function(){
+ if(sel<0){document.getElementById('msg').textContent='Διάλεξε πρώτα ένα παράθυρο.';return;}
+ done=true;var ok=opts[sel].c;if(ok)score++;
+ wins.forEach(function(w,k){w.classList.remove('sel');
+  if(opts[k].c){w.classList.add('good');w.insertAdjacentHTML('beforeend','<span class="badge">✓</span>');}
+  else if(k===sel){w.classList.add('bad');w.insertAdjacentHTML('beforeend','<span class="badge">✗</span>');}
+  else w.classList.add('dim');});
+ document.getElementById('msg').textContent=(ok?'Σωστά! ':'Όχι ακριβώς. ')+Q[n].why;
+ document.getElementById('hs').textContent='★ '+score;
+ document.getElementById('chk').hidden=true;
+ var nx=document.getElementById('next');nx.hidden=false;nx.textContent=(n+1<Q.length)?'Επόμενη ➜':'Δες το αποτέλεσμα';};
+document.getElementById('next').onclick=function(){
+ if(n+1<Q.length){show(n+1);return;}
+ document.getElementById('game').hidden=true;document.getElementById('end').hidden=false;
+ var N=Q.length;document.getElementById('score').innerHTML='Σωστές απαντήσεις: '+score+' από '+N+'<br>'+(score===N?'⭐⭐⭐':(score/N>=0.75?'⭐⭐':(score/N>=0.5?'⭐':'Ξαναδοκίμασε!')));};
+document.getElementById('again').onclick=function(){score=0;document.getElementById('end').hidden=true;document.getElementById('game').hidden=false;show(0);};
+show(0);
+</script></body></html>
