@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ουδέτερα σε -μα | myspiderwebsite</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:linear-gradient(160deg,#4f2fd6,#8a5cff 55%,#ff7eb6);display:flex;flex-direction:column;align-items:center;padding:16px;color:#2a2457}
+.card{background:#fff;border-radius:28px;padding:28px;width:100%;max-width:900px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+h1{margin:0 0 12px;font-size:2.3rem;color:#5b3df5}
+p{font-size:1.35rem;line-height:1.5;margin:10px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:1.5rem}
+td,th{border:3px solid #fff;padding:10px;text-align:center;background:#efe9ff}
+th{background:#8a5cff;color:#fff}
+b.t{color:#d6246e}
+button{font:inherit;cursor:pointer;border:0;border-radius:18px}
+.go{background:#ff7eb6;color:#fff;font-size:1.6rem;padding:14px 34px;box-shadow:0 6px 0 #c94d85;margin-top:10px}
+.chk{background:#5b3df5;color:#fff;font-size:1.6rem;padding:14px 34px;box-shadow:0 6px 0 #3a22a8;margin-top:10px}
+.chk:disabled{opacity:.4;cursor:default}
+.bar{height:14px;background:#e6defa;border-radius:9px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;background:#2fa463;transition:width .3s}
+.q{font-size:2rem;font-weight:bold;margin:6px 0 4px}
+.base{font-size:1.3rem;color:#7a72a8;margin-bottom:14px;min-height:1.6rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{color:#fff;font-size:1.9rem;font-weight:bold;padding:26px 14px;box-shadow:0 7px 0 rgba(0,0,0,.25);text-align:left;display:flex;align-items:center;gap:14px}
+.opt span{background:rgba(255,255,255,.3);border-radius:50%;width:46px;height:46px;display:grid;place-items:center;font-size:1.4rem;flex:none}
+.c0{background:#e53e5a}.c1{background:#2f7de1}.c2{background:#2fa463}.c3{background:#d9780b}
+.opt.sel{outline:6px solid #2a2457}
+.opt.bad{background:#7d7a8f;text-decoration:line-through}
+.opt.good{background:#1f9d55;outline:6px solid #b7f5cf}
+.msg{font-size:1.5rem;font-weight:bold;min-height:2.2rem;margin:16px 0 4px}
+.big{font-size:3.5rem;text-align:center;margin:10px 0}
+footer{color:#fff;margin-top:14px;font-size:1rem}
+.hide{display:none}
+@media(max-width:600px){.opts{grid-template-columns:1fr}.opt{font-size:1.5rem;padding:18px 12px}.q{font-size:1.6rem}}
+</style></head>
+<body>
+<div class="card" id="intro">
+<h1>Ουδέτερα σε -μα</h1>
+<p>Δες πώς κλίνεται το <b>κύμα</b>. Το <b class="t">τ</b> εμφανίζεται στη γενική ενικού και σε όλο τον πληθυντικό!</p>
+<table><tr><th></th><th>Ενικός</th><th>Πληθυντικός</th></tr>
+<tr><td>Ονομ.</td><td>το κύμα</td><td>τα κύμα<b class="t">τ</b>α</td></tr>
+<tr><td>Γεν.</td><td>του κύμα<b class="t">τ</b>ος</td><td>των κυμά<b class="t">τ</b>ων</td></tr>
+<tr><td>Αιτ.</td><td>το κύμα</td><td>τα κύμα<b class="t">τ</b>α</td></tr>
+<tr><td>Κλητ.</td><td>κύμα</td><td>κύμα<b class="t">τ</b>α</td></tr></table>
+<p>✔ Στη γενική πληθυντικού ο τόνος είναι πάντα στο <b>-μά-</b>: κυμάτων, μαθημάτων.</p>
+<p>✔ Σε λέξεις όπως το <b>μάθημα</b> ο τόνος πάει μία συλλαβή προς το τέλος: μαθήματος, μαθήματα.</p>
+<button class="go" onclick="start()">Ξεκίνα το παιχνίδι</button>
+</div>
+
+<div class="card hide" id="game">
+<div class="bar"><i id="pb"></i></div>
+<div class="q" id="q"></div><div class="base" id="b"></div>
+<div class="opts" id="o"></div>
+<div class="msg" id="m"></div>
+<button class="chk" id="chk" disabled>Έλεγχος</button>
+<button class="go hide" id="nx">Επόμενη</button>
+</div>
+
+<div class="card hide" id="end">
+<h1>Τέλος παιχνιδιού!</h1>
+<div class="big" id="st"></div>
+<p id="sc" style="text-align:center;font-weight:bold"></p>
+<div style="text-align:center"><button class="go" onclick="start()">Παίξε ξανά</button></div>
+</div>
+<footer>© myspiderwebsite</footer>
+
+<script>
+const Q=[
+["Η ώρα του ______ τελείωσε.","(μάθημα)","μαθήματος","μάθημος","μαθημάτων","μάθημα"],
+["Τα παιδιά έμαθαν τρία ______ για το φθινόπωρο.","(ποίημα)","ποιήματα","ποίημα","ποιημάτων","ποίηματα"],
+["Ο ήχος των ______ με ηρεμεί.","(κύμα)","κυμάτων","κύματα","κύματος","κύμων"],
+["Η γάτα έκανε ένα μεγάλο ______ πάνω στο τραπέζι.","(άλμα)","άλμα","άλματα","άλματος","αλμάτων"],
+["Ζωγράφισα το δέντρο με πολλά ______.","(χρώμα)","χρώματα","χρώμα","χρώματος","χρωμάτων"],
+["Ο γιατρός εξέτασε τα μέρη του ______.","(σώμα)","σώματος","σώμα","σώματα","σωμάτων"],
+["Έγραψα στο τετράδιο τα ______ των παιδιών.","(όνομα)","ονόματα","όνομα","ονόματος","ονομάτων"],
+["Στο σχολείο μας υπάρχουν έξι ______.","(τμήμα)","τμήματα","τμήμα","τμήματος","τμημάτων"],
+["Οι μαθητές των δύο ______ παίζουν μαζί.","(τμήμα)","τμημάτων","τμήματα","τμήματος","τμήμων"],
+["Ποια λέξη είναι σε γενική πληθυντικού;","","γευμάτων","γεύματα","γεύματος","γεύμα"]];
+let i,score,sel,order;
+const $=id=>document.getElementById(id);
+const show=id=>["intro","game","end"].forEach(x=>$(x).classList.toggle("hide",x!=id));
+function start(){i=0;score=0;show("game");load()}
+function load(){
+ const [t,b,...o]=Q[i];
+ order=o.map((w,k)=>[w,k===0]).sort(()=>Math.random()-.5);sel=-1;
+ $("pb").style.width=(i/Q.length*100)+"%";
+ $("q").textContent=(i+1)+". "+t;$("b").textContent=b;$("m").textContent="";
+ $("o").innerHTML=order.map((x,k)=>`<button class="opt c${k}" data-k="${k}"><span>${"ΑΒΓΔ"[k]}</span>${x[0]}</button>`).join("");
+ $("chk").disabled=true;$("chk").classList.remove("hide");$("nx").classList.add("hide");
+}
+$("o").onclick=e=>{
+ const b=e.target.closest(".opt");
+ if(!b||!$("chk").classList.contains("hide")===false)return;
+ sel=+b.dataset.k;
+ [...$("o").children].forEach(x=>x.classList.toggle("sel",x===b));
+ $("chk").disabled=false;
+};
+$("chk").onclick=()=>{
+ const ok=order[sel][1];if(ok)score++;
+ [...$("o").children].forEach((x,k)=>{x.classList.remove("sel");if(order[k][1])x.classList.add("good");else if(k===sel)x.classList.add("bad")});
+ $("m").style.color=ok?"#1f9d55":"#c0213f";
+ $("m").textContent=ok?"Μπράβο! Σωστά!":"Όχι ακριβώς. Η σωστή απάντηση είναι: "+order.find(x=>x[1])[0];
+ $("chk").classList.add("hide");$("nx").classList.remove("hide");
+ $("nx").textContent=i<Q.length-1?"Επόμενη":"Δες το σκορ";
+};
+$("nx").onclick=()=>{
+ i++;
+ if(i<Q.length)return load();
+ show("end");
+ $("st").textContent="⭐".repeat(Math.max(1,Math.round(score/2)));
+ $("sc").textContent=score+" στα "+Q.length+(score>=9?" – Εξαιρετική δουλειά!":score>=6?" – Πολύ καλά!":" – Διάβασε ξανά τη θεωρία και δοκίμασε πάλι!");
+};
+</script>
+</body></html>
